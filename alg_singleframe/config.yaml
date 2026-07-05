@@ -1,0 +1,10 @@
+
+# 重试配置
+retry:
+  max_retries: 5
+  retry_interval: 2
+
+
+
+# 最大处理循环次数: 10 for test
+max_process_loops: 233

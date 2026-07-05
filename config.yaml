@@ -1,0 +1,103 @@
+# Redis configuration (reserved for future use)
+redis:
+  host: "192.168.160.219"
+  port: 26379
+  password: "${REDIS_PASSWORD}"
+  db: 0
+
+# Alert configuration
+alert:
+  url: "http://192.168.160.25:12321/infer?method=N8NFeedback"
+
+# Server configuration
+server:
+  host: "0.0.0.0"
+  port: 8083
+
+# Algorithms configs
+# duration_seconds: 时间窗口，单位s
+# segment_count: 分段数
+# segment_threshold: 每段阈值 
+# fps: 视频帧率，单位s
+Algorithms:
+  # 走路玩手机：持续时间600秒，分10段，每段60帧，每段的满足帧数大于等于0.6*60即36帧则判断为走路玩手机
+  alg_ry_csjwsj: 
+    labels:
+        labels_required: ["ry_wsj", "person"]
+    intra_rule: 
+      intra_labels: ["person", "ry_wsj"]
+      intra_threshold: [0.01]
+    inter_rule:
+      inter_labels: ["ry_wsj"]
+      inter_threshold: 0.8
+    window_rule:
+        duration_seconds: 600
+        segment_count: 10
+        segment_threshold: 0.6
+        fps: 1
+  # 走路玩手机：持续时间60秒，分1段，60帧，满足帧数大于等于0.4*60即24帧则判断为走路玩手机
+  alg_ry_zlwsj: 
+    labels:
+        labels_required: ["ry_wsj", "person"]
+    intra_rule: 
+      intra_labels: ["person", "ry_wsj"]
+      intra_threshold: [0.01]  
+    inter_rule:
+      inter_labels: ["ry_wsj"]
+      inter_threshold: 0.5
+    window_rule:
+        duration_seconds: 60
+        segment_count: 1
+        segment_threshold: 0.4
+        fps: 1
+  # 聚集：持续时间120秒，分2段，每段60秒，每段中满足人数大于等于10人的帧数大于等于60*0.2=12帧则判断为聚集
+  alg_ry_jj:
+    labels:
+        labels_required: ["person"]
+    window_rule:
+        duration_seconds: 120
+        segment_count: 2
+        segment_threshold: 0.2
+        fps: 1
+    person_count_threshold: 10
+  # 火花飞溅：前后两张图片，交集小于0.7，小目标过滤（无帧内）（并行算法，但是不太对，中间断了，前后两张的这种需要再优化）
+  alg_hhfj:
+    labels:
+        labels_required: ["hhfj_dqh"]
+    inter_rule:
+      inter_labels: ["hhfj_dqh"]
+      inter_threshold: 0.7
+
+    target_size_filter:
+        min_width: 40
+        min_height: 40
+        max_width: -1
+        max_height: -1   
+  # 未穿安全帽：标签判断+帧内+小目标过滤（串行算法）
+  alg_ry_wcaqm: 
+    labels:
+        labels_required: ["ry_wcaqm", "person"]
+    intra_rule: 
+      intra_labels: ["person", "ry_wcaqm"]
+      intra_threshold: [0.01]
+    target_size_filter:
+        min_width: 40
+        min_height: 40
+        max_width: -1
+        max_height: -1
+  # 未穿工装：标签判断+帧内（串行算法）
+  alg_ry_wcgz: 
+    labels:
+        labels_required: ["ry_wcgz", "person"]
+    intra_rule: 
+      intra_labels: ["person", "ry_wcgz"]
+      intra_threshold: [0.01]
+  # 未佩戴口罩：标签判断+帧内（串行算法）
+  alg_ry_wpdkz: 
+    labels:
+        labels_required: ["ry_wpdkz", "person"]
+    intra_rule: 
+      intra_labels: ["person", "ry_wpdkz"]
+      intra_threshold: [0.01]
+
+    
